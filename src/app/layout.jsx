@@ -1,11 +1,12 @@
 import "./globals.css";
 
 export const metadata = {
-  title: "FiberHome PassGen — HG6145F1 Admin & Wi-Fi Password Tool",
+  title: "PHANTOM — HG6145F1 Credential Generator",
   description:
-    "Generate FiberHome HG6145F1 admin passwords by firmware (RP4421, RP4422, RP4423) and derive the default Wi-Fi password from an fh_ SSID. Runs instantly in your browser.",
-  applicationName: "FiberHome PassGen",
+    "Generate FiberHome HG6145F1 admin credentials by firmware (RP4421, RP4422, RP4423) and derive the default Wi-Fi password from an fh_ SSID. Runs locally in your browser.",
+  applicationName: "PHANTOM",
   keywords: [
+    "PHANTOM",
     "FiberHome",
     "HG6145F1",
     "RP4422",
@@ -17,7 +18,8 @@ export const metadata = {
 };
 
 export const viewport = {
-  themeColor: "#0f172a",
+  themeColor: "#050607",
+  colorScheme: "dark",
   width: "device-width",
   initialScale: 1,
 };

@@ -1,6 +1,6 @@
-# FiberHome PassGen
+# PHANTOM (FiberHome PassGen)
 
-A small, fast Next.js app that gives you the correct **FiberHome HG6145F1** credentials on the first try:
+PHANTOM is a small, fast Next.js app that gives you the correct **FiberHome HG6145F1** credentials on the first try. It was previously named FiberHome PassGen; the interface was rebuilt as a dark-only, logo-led tool while keeping the same generators and tests.
 
 1. **Admin password by firmware** — pick `RP4421`, `RP4422`, or `RP4423` and get the matching admin credential.
    - **RP4421 / RP4422:** shared FiberHome factory default (`admin` / `%0|F?H@f!berhO3e`).
@@ -137,19 +137,24 @@ Current result: **17 test groups passing, 0 failing.**
 
 ```text
 fiberhome-passgen/
+├── public/
+│   └── phantom.png          # PHANTOM logo used in the header (resized from Logo Phantom.png)
 ├── scripts/
 │   └── test.mjs             # Accuracy tests (node:assert + node:crypto only)
 ├── src/
 │   ├── app/
-│   │   ├── globals.css      # All styling (plain CSS, no framework)
-│   │   ├── icon.svg         # Favicon
+│   │   ├── globals.css      # Dark-only theme built from the logo palette (plain CSS)
+│   │   ├── icon.png         # Favicon generated from the logo
 │   │   ├── layout.jsx       # Root layout + metadata
 │   │   └── page.jsx         # UI (client component)
 │   └── lib/
 │       └── fiberhome.js     # Pure generators: MD5, MAC helpers, RP4423, SSID PSK
+├── Logo Phantom.png         # Original logo source file
 ├── package.json
 └── README.md
 ```
+
+The interface uses only the logo palette: near-black surfaces (`#050607`), neon cyan (`#0AE6DA`, sampled from the logo outline) and silver (`#DEDFE6`, sampled from the wordmark). There is no light theme.
 
 Dependencies are intentionally minimal: only `next`, `react`, and `react-dom`. The password logic has zero dependencies and no build step, so it is easy to audit.
 

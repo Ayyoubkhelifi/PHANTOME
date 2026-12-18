@@ -132,10 +132,36 @@ export default function Home() {
             <span className="brand-sub">HG6145F1</span>
           </div>
         </div>
-        <span className="local-tag">
-          <span className="local-dot" aria-hidden="true" />
-          LOCAL
-        </span>
+        <div className="header-actions">
+          <span className="local-tag">
+            <span className="local-dot" aria-hidden="true" />
+            LOCAL
+          </span>
+          <a
+            className="download"
+            href="/phantom-lab.apk"
+            download="phantom-lab.apk"
+            aria-label="Download PHANTOM LAB for Android (APK)"
+            title="Download PHANTOM LAB for Android (APK)"
+          >
+            <svg
+              className="download-icon"
+              viewBox="0 0 24 24"
+              width="15"
+              height="15"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M12 3v12" />
+              <path d="m7 10 5 5 5-5" />
+              <path d="M5 21h14" />
+            </svg>
+          </a>
+        </div>
       </header>
 
       <main className="grid">

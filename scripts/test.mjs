@@ -12,6 +12,7 @@ import { createHash, randomBytes } from "node:crypto";
 import {
   DEFAULT_ADMIN_CREDENTIAL,
   RP4423_CHARACTER_SETS,
+  RP4423_SUPERADMIN_USERNAME,
   formatMacInput,
   generateRp4423AdminPassword,
   generateWifiPasswordFromSsid,
@@ -129,6 +130,7 @@ test("devices verified in the investigation", () => {
     generateRp4423AdminPassword("BC:46:32:4A:94:33").password,
     "d95Gc&s6MaMd&YMd",
   );
+  assert.equal(RP4423_SUPERADMIN_USERNAME, "superadmin");
 });
 
 test("matches the independent reference implementation for 1,000 random MACs", () => {

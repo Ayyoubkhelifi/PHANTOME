@@ -2,9 +2,9 @@
 
 PHANTOM is a small, fast Next.js app that gives you the correct **FiberHome HG6145F1** credentials on the first try. It was previously named FiberHome PassGen; the interface was rebuilt as a dark-only, logo-led tool while keeping the same generators and tests.
 
-1. **Admin password by firmware** — pick `RP4421`, `RP4422`, or `RP4423` and get the matching admin credential.
-   - **RP4421 / RP4422:** shared FiberHome factory default (`admin` / `%0|F?H@f!berhO3e`).
-   - **RP4423:** 16-character per-device password derived from the router MAC address (`CVE-2026-37752`).
+1. **Admin password by firmware** — pick `RP4421`, `RP4422`, or `RP4423` and get the matching credential.
+   - **RP4421 / RP4422:** shared FiberHome factory default (`admin` / `%0|F?H@f!berhO3e`). No separate RP4422 superadmin login is included.
+   - **RP4423:** 16-character per-device password derived from the router MAC address (`CVE-2026-37752`). The same password is used by both `admin` and `superadmin`.
 2. **Wi-Fi password from the default SSID** — type a default `fh_XXXXXX` / `fh_XXXXXX_5G` SSID and get its factory WPA/WPA2 passphrase (`CVE-2025-63353`).
 
 Everything runs locally in the browser. No MAC address, SSID, or password is ever sent to a server, and the app makes no network requests at runtime.
@@ -37,7 +37,8 @@ Open <http://localhost:3000>.
    - Find your firmware version on the router's **Device Info** page (or sticker).
    - Select `RP4421`, `RP4422`, or `RP4423`.
    - For `RP4423`, type or paste the router MAC address — colons are added automatically and the password is calculated live. `bc46324a9430`, `BC-46-32-4A-94-30`, and `BC:46:32:4A:94:30` all work.
-   - Use the **Copy** buttons to grab the username or password.
+   - `RP4423` shows both usernames, `admin` and `superadmin`. The generated password is shared by both logins; there is no second superadmin password.
+   - Use the **Copy** buttons to grab either username or the password.
 2. **Wi-Fi password**
    - Enter the default Wi-Fi name shown on the sticker, e.g. `fh_a1f9d1` or `fh_e12540_5G`.
    - The trailing `_5G` / `_5g` is ignored; hex digits are case-insensitive.
@@ -52,6 +53,8 @@ Samples:
 | RP4423 | `BC:46:32:4A:94:33` | `admin` | `d95Gc&s6MaMd&YMd` |
 | `fh_` SSID | `fh_a1f9d1` | — | `wlan5e062e` |
 | `fh_` SSID | `fh_e12540_5G` | — | `wlan1edabf` |
+
+On `RP4423`, the generated password also works with username `superadmin`.
 
 > Defaults only work while the router still uses its factory password. If the ISP or a previous owner changed it (including via TR-069), these values will be rejected.
 
@@ -68,7 +71,8 @@ Password: %0|F?H@f!berhO3e
 
 - No MAC address is used; the credential is a static factory default shared across devices.
 - Verified live against the RP4422 unit (`WKE2.094.424A01`, software `RP4422`): `login_result: 0`, admin role `"2"`.
-- The RP4422 unit rejected the RP4423 MAC-derived passwords (`login_result: 4`), confirming the firmware difference.
+- The RP4422 unit rejected the RP4423 MAC-derived passwords (`login_result: 4`), and also rejected `superadmin` with the static default password.
+- No separate RP4422 superadmin credential or derivation is documented. The RP4422 web UI contains generic client code for role `"4"` (`superadmin`), but its live session was role `"2"` (admin). A public browser-console trick that changes `gLoginUser` only manipulates client-side menu checks; it is not a router login and does not create a server-side superadmin session.
 - See [`../fiberhome_admin_password_resolution_report.md`](../fiberhome_admin_password_resolution_report.md) for the full investigation.
 
 ### RP4423 — MAC-derived admin password (`CVE-2026-37752`)
@@ -103,6 +107,14 @@ password[p3] = SYMBOL[4 - (vals[19] % 5)]
 
 The MAC is normalized to uppercase colon-separated form before hashing. The app ships its own dependency-free MD5 (RFC 1321), tested against Node's `crypto.createHash("md5")`.
 
+#### RP4423 superadmin login
+
+RP4423 has a superadmin role (`4` in its web UI, alongside admin role `2`). Its login name is `superadmin` and it uses the **same MAC-derived password** as `admin`; there is no separate superadmin password algorithm.
+
+- The public `sapgen.page.gd` "SuperAdmin" generator was compared directly with this app's `generateRp4423AdminPassword`: **2,003 of 2,003 MACs matched** (3 fixed + 2,000 random).
+- Community RP4423 tooling (Socratech's custom WebUI, CodexTech0X's utility) uses the same generator for the `superadmin` account.
+- Caveat: the password derivation match is verified at code level, and the `superadmin` username comes from RP4423 community tooling and UI role mapping. The `superadmin` login has not been live-tested on a physical RP4423 in this workspace.
+
 ### Default Wi-Fi passphrase from `fh_` SSID (`CVE-2025-63353`)
 
 ```text
@@ -123,6 +135,7 @@ PSK        =  "wlan" + lowercase_hex(0xFFFFFF - HEX_A)   # zero-padded to 6 hex 
 - The built-in MD5 against RFC 1321 test vectors and Node's `crypto` across block boundaries, random ASCII, and multi-byte input.
 - The RP4423 generator against the two MAC addresses tested during the investigation and against an independent reference implementation (ported from the published Python tool) for 1,000 random MACs.
 - That every RP4423 output is 16 characters long, uses only the allowed alphabet, and contains all four character classes.
+- The RP4423 superadmin username constant (`superadmin`); the UI displays it alongside `admin` with one shared password.
 - MAC normalization/formatting and rejection of malformed MACs.
 - Wi-Fi SSID vectors, suffix handling, case-insensitivity, zero-padding boundaries (`fh_ffffff` → `wlan000000`, `fh_000000` → `wlanffffff`), and 1,000 random SSIDs against the complement formula.
 - Rejection of malformed SSIDs.
@@ -164,6 +177,7 @@ Dependencies are intentionally minimal: only `next`, `react`, and `react-dom`. T
 
 - **RP4423 research / CVE-2026-37752:** [MrSmiiith/hg6145f1-full-access](https://github.com/MrSmiiith/hg6145f1-full-access)
 - **RP4423 generator (algorithm reference):** [numberonedz/Fiberhome-HG6145F1-DZA-Web-Admin-Pass](https://github.com/numberonedz/Fiberhome-HG6145F1-DZA-Web-Admin-Pass)
+- **RP4423 superadmin login (shared password):** [sapgen.page.gd](https://sapgen.page.gd/), [dexter21767/socratech-webui-hg6145f1](https://github.com/dexter21767/socratech-webui-hg6145f1), [CodexTech0X/FiberhomeConfigUtility](https://github.com/CodexTech0X/FiberhomeConfigUtility)
 - **RP4422 default credential note:** [theeyepatch07/HG6145F1_PasswordGen issue #1](https://github.com/theeyepatch07/HG6145F1_PasswordGen/issues/1)
 - **CVE-2025-63353 (SSID-derived Wi-Fi PSK):** [Zvckster/CVE-2025-63353](https://github.com/Zvckster/CVE-2025-63353) and [NVD CVE-2025-63353](https://nvd.nist.gov/vuln/detail/CVE-2025-63353)
 - **Full live investigation:** [`../fiberhome_admin_password_resolution_report.md`](../fiberhome_admin_password_resolution_report.md)

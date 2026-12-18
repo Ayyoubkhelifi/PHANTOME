@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   DEFAULT_ADMIN_CREDENTIAL,
+  RP4423_SUPERADMIN_USERNAME,
   formatMacInput,
   generateRp4423AdminPassword,
   generateWifiPasswordFromSsid,
@@ -187,23 +188,33 @@ export default function Home() {
               </label>
 
               {macResult ? (
-                <div className="result" aria-live="polite">
-                  <ResultRow
-                    label="Username"
-                    value={macResult.username}
-                    copyKey="admin-user"
-                    copiedKey={copiedKey}
-                    onCopy={handleCopy}
-                  />
-                  <ResultRow
-                    label="Password"
-                    value={macResult.password}
-                    isKey
-                    copyKey="admin-pass"
-                    copiedKey={copiedKey}
-                    onCopy={handleCopy}
-                  />
-                </div>
+                <>
+                  <div className="result" aria-live="polite">
+                    <ResultRow
+                      label="Admin username"
+                      value={macResult.username}
+                      copyKey="admin-user"
+                      copiedKey={copiedKey}
+                      onCopy={handleCopy}
+                    />
+                    <ResultRow
+                      label="Superadmin username"
+                      value={RP4423_SUPERADMIN_USERNAME}
+                      copyKey="superadmin-user"
+                      copiedKey={copiedKey}
+                      onCopy={handleCopy}
+                    />
+                    <ResultRow
+                      label="Password"
+                      value={macResult.password}
+                      isKey
+                      copyKey="admin-pass"
+                      copiedKey={copiedKey}
+                      onCopy={handleCopy}
+                    />
+                  </div>
+                  <p className="note">Same password for both logins.</p>
+                </>
               ) : !macInput ? (
                 <p className="empty">Enter a MAC address to generate.</p>
               ) : null}

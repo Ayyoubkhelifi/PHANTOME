@@ -17,6 +17,8 @@ export const RP4423_CHARACTER_SETS = {
   symbol: "!@$&%",
 };
 
+export const RP4423_SUPERADMIN_USERNAME = "superadmin";
+
 /* -------------------------------------------------------------------------- */
 /*  MD5 (RFC 1321) — verified against Node's crypto.createHash("md5") in tests */
 /* -------------------------------------------------------------------------- */
